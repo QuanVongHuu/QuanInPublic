@@ -11,8 +11,8 @@ author:
 
 # If your repo is named  <username>.github.io  → url: https://<username>.github.io , baseurl: ""
 # If your repo has another name (e.g. QuanInPublic-blog) → baseurl: "/QuanInPublic-blog"
-url: "https://YOUR-USERNAME.github.io"
-baseurl: ""
+url: "https://quanvonghuu.github.io"
+baseurl: "/QuanInPublic"
 
 # Links shown in "Find me here" and in the footer
 social:
