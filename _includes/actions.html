@@ -1,0 +1,16 @@
+{%- assign share_url = page.url | absolute_url | cgi_escape -%}
+{%- assign share_title = page.title | cgi_escape -%}
+<div class="actions">
+  {% if include.byline %}<p class="byline">{{ include.byline }}</p>{% endif %}
+  <div class="share">
+    <button class="action" type="button" data-share-toggle aria-expanded="false" aria-haspopup="true">
+      {% include icon.html name='share' %}<span>Share</span>
+    </button>
+    <div class="share__menu" hidden>
+      <button type="button" data-copy-link>Copy link</button>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url }}" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://twitter.com/intent/tweet?url={{ share_url }}&text={{ share_title }}" target="_blank" rel="noopener">X</a>
+    </div>
+  </div>
+</div>

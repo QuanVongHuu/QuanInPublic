@@ -1,0 +1,19 @@
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ '/about/' | relative_url }}" {% if page.url == '/about/' %}aria-current="page"{% endif %}>About</a>
+      {%- assign _is_proj_post = false -%}
+      {%- if page.layout == 'post' and page.categories contains 'project' -%}{%- assign _is_proj_post = true -%}{%- endif %}
+      <a href="{{ '/' | relative_url }}" {% if page.url == '/' or page.layout == 'post' and _is_proj_post == false %}aria-current="page"{% endif %}>Blog</a>
+      <a href="{{ '/project/' | relative_url }}" {% if page.url == '/project/' or _is_proj_post %}aria-current="page"{% endif %}>Project</a>
+      <a href="{{ '/find-me/' | relative_url }}" {% if page.url == '/find-me/' %}aria-current="page"{% endif %}>Find me here</a>
+    </nav>
+    <div class="theme-switch" role="radiogroup" aria-label="Theme">
+      <span class="theme-switch__thumb" aria-hidden="true"></span>
+      <button type="button" role="radio" data-theme-option="light" aria-label="Light" title="Light">{% include icon.html name="sun" %}</button>
+      <button type="button" role="radio" data-theme-option="dark" aria-label="Dark" title="Dark">{% include icon.html name="moon" %}</button>
+      <button type="button" role="radio" data-theme-option="auto" aria-label="Auto (match device)" title="Auto (match device)">{% include icon.html name="auto" %}</button>
+    </div>
+  </div>
+</header>

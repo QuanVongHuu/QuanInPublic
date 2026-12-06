@@ -1,0 +1,55 @@
+---
+layout: default
+---
+{% include post-number.html post=page %}
+{%- assign words = content | number_of_words -%}
+{%- assign minutes = words | divided_by: 200 | at_least: 1 -%}
+<nav class="toc" aria-label="Contents" hidden>
+  <p class="toc__label">Contents</p>
+  <ol class="toc__list"></ol>
+</nav>
+
+<article class="post">
+  <header class="post__header">
+    <p class="eyebrow">{{ post_no_label }}</p>
+    <h1 class="post__title">{{ page.title }}</h1>
+    {% if page.subtitle %}<p class="post__subtitle">{{ page.subtitle }}</p>{% endif %}
+    {%- capture byline -%}
+      <span>{{ site.author.name }}</span>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
+      <span>{{ minutes }} min read</span>
+    {%- endcapture %}
+    {% include actions.html byline=byline %}
+  </header>
+
+  <div class="prose">
+    {{ content }}
+  </div>
+
+  <footer class="post__footer">
+    {% include actions.html %}
+  </footer>
+</article>
+
+{%- comment -%} Older / newer post within the same section (Blog or Project) {%- endcomment -%}
+{%- assign _newer = nil -%}{%- assign _older = nil -%}{%- assign _last = nil -%}{%- assign _found = false -%}
+{%- for _p in site.posts -%}
+  {%- if _p.categories contains 'project' -%}{%- assign _s = 'project' -%}{%- else -%}{%- assign _s = 'blog' -%}{%- endif -%}
+  {%- if _s != _my_sec -%}{%- continue -%}{%- endif -%}
+  {%- if _found -%}{%- assign _older = _p -%}{%- break -%}{%- endif -%}
+  {%- if _p.url == page.url -%}{%- assign _found = true -%}{%- assign _newer = _last -%}{%- else -%}{%- assign _last = _p -%}{%- endif -%}
+{%- endfor -%}
+<nav class="post-nav" aria-label="More posts">
+  {% if _older %}
+    <a class="post-nav__link" href="{{ _older.url | relative_url }}">
+      <span class="post-nav__label">← Older</span>
+      <span class="post-nav__title">{{ _older.title }}</span>
+    </a>
+  {% else %}<span></span>{% endif %}
+  {% if _newer %}
+    <a class="post-nav__link post-nav__link--next" href="{{ _newer.url | relative_url }}">
+      <span class="post-nav__label">Newer →</span>
+      <span class="post-nav__title">{{ _newer.title }}</span>
+    </a>
+  {% endif %}
+</nav>

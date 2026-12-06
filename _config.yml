@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────
+#  Site settings — edit these
+# ─────────────────────────────────────────────
+title: Quan in Public
+description: Notes, essays and things I'm learning — written in public.
+lang: en
+timezone: Asia/Ho_Chi_Minh
+
+author:
+  name: Quan
+
+# If your repo is named  <username>.github.io  → url: https://<username>.github.io , baseurl: ""
+# If your repo has another name (e.g. QuanInPublic-blog) → baseurl: "/QuanInPublic-blog"
+url: "https://YOUR-USERNAME.github.io"
+baseurl: ""
+
+# Links shown in "Find me here" and in the footer
+social:
+  - name: LinkedIn
+    icon: linkedin
+    handle: quanvonghuu
+    url: https://www.linkedin.com/in/quanvonghuu/
+  - name: GitHub
+    icon: github
+    handle: QuanVongHuu
+    url: https://github.com/QuanVongHuu/
+  - name: Facebook
+    icon: facebook
+    handle: QuanVongHuu
+    url: https://www.facebook.com/QuanVongHuu/
+  - name: Substack
+    icon: substack
+    handle: quaninpublic
+    url: https://substack.com/@quaninpublic
+  - name: YouTube
+    icon: youtube
+    handle: waanvong
+    url: https://www.youtube.com/@waanvong
+
+# ─────────────────────────────────────────────
+#  Build settings — usually no need to touch
+# ─────────────────────────────────────────────
+permalink: /:categories/:year/:month/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter_opts:
+    disable: true
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "" }
+    values: { layout: page }
+
+exclude:
+  - NY.dmg
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - docker-compose.yml
+  - Style.md
+  - vendor

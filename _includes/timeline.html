@@ -1,0 +1,40 @@
+{%- comment -%}
+  Timeline of posts for one section.
+  Usage: {% include timeline.html section="blog" %}   or   section="project"
+  A post is in "project" if it lives in project/_posts/ (or has `category: project`).
+{%- endcomment -%}
+{%- assign _count = 0 -%}
+{%- for post in site.posts -%}
+  {%- if post.categories contains 'project' -%}{%- assign _sec = 'project' -%}{%- else -%}{%- assign _sec = 'blog' -%}{%- endif -%}
+  {%- if _sec == include.section -%}{%- assign _count = _count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+
+{% if _count == 0 %}
+  <p class="muted">Nothing here yet. The first post is on its way.</p>
+{% else %}
+<section class="timeline" aria-label="Posts, newest first">
+  {%- assign prev_year = site.time | date: "%Y" -%}{%- comment -%} no year marker for the current year {%- endcomment -%}
+  {% for post in site.posts %}
+    {%- if post.categories contains 'project' -%}{%- assign _sec = 'project' -%}{%- else -%}{%- assign _sec = 'blog' -%}{%- endif -%}
+    {%- if _sec != include.section -%}{%- continue -%}{%- endif -%}
+
+    {%- assign year = post.date | date: "%Y" -%}
+    {% if year != prev_year %}
+      <div class="tl-year">{{ year }}</div>
+      {%- assign prev_year = year -%}
+    {% endif %}
+
+    {% include post-number.html post=post %}
+    <article class="tl-item">
+      <a class="tl-link" href="{{ post.url | relative_url }}">
+        <p class="tl-meta">
+          <span class="tl-no">{{ post_no_label }}</span>
+          <time class="tl-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d" }}</time>
+        </p>
+        <h2 class="tl-title">{{ post.title }}</h2>
+        <p class="tl-excerpt">{{ post.subtitle | default: post.excerpt | strip_html | truncatewords: 32 }}</p>
+      </a>
+    </article>
+  {% endfor %}
+</section>
+{% endif %}

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Sets post_no / post_no_label for include.post.
+  Manual:    put `number: 7` in the post's front matter.
+  Automatic: counted separately for Blog and Project — oldest post = 1.
+{%- endcomment -%}
+{%- if include.post.categories contains 'project' -%}{%- assign _my_sec = 'project' -%}{%- else -%}{%- assign _my_sec = 'blog' -%}{%- endif -%}
+{%- assign post_no = include.post.number -%}
+{%- unless post_no -%}
+  {%- assign _n = 0 -%}
+  {%- assign _asc = site.posts | reverse -%}
+  {%- for _p in _asc -%}
+    {%- if _p.categories contains 'project' -%}{%- assign _s = 'project' -%}{%- else -%}{%- assign _s = 'blog' -%}{%- endif -%}
+    {%- if _s == _my_sec -%}{%- assign _n = _n | plus: 1 -%}{%- endif -%}
+    {%- if _p.url == include.post.url -%}{%- assign post_no = _n -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+{%- assign post_no_label = post_no | prepend: '#' -%}

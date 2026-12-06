@@ -1,0 +1,23 @@
+---
+title: Find me here
+permalink: /find-me/
+layout: default
+---
+<article class="page">
+  <h1 class="page__title">Find me here</h1>
+  <p class="page__lead">Say hello, ask me anything, or check out what I'm building.<br>
+    I'm always open to new connections and interesting conversations.
+  </p>
+  <ul class="links">
+    {% for s in site.social %}
+    <li>
+      <a href="{{ s.url }}" target="_blank" rel="noopener me">
+        {% include icon.html name=s.icon %}
+        <span class="links__name">{{ s.name }}</span>
+        <span class="links__handle">@{{ s.handle }}</span>
+        <span class="links__arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</article>
