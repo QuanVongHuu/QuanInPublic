@@ -42,10 +42,34 @@
   color-scheme: dark;
 }
 
-/* Smooth colour fade while switching theme (the class is added briefly by main.js) */
-.theme-changing, .theme-changing *:not(.theme-switch__thumb), .theme-changing *::before {
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease) !important;
+/* Smooth colour fade while switching theme (the class is added briefly by main.js).
+   Only the colour variables on the root animate, once; every element just reads them.
+   (Animating each element's own colours instead made long posts lag.) */
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #1d1d1f; }
+@property --ink-2 { syntax: '<color>'; inherits: true; initial-value: #6e6e73; }
+@property --ink-3 { syntax: '<color>'; inherits: true; initial-value: #a1a1a6; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #e8e8ed; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --bg-2 { syntax: '<color>'; inherits: true; initial-value: #f5f5f7; }
+@property --line-strong { syntax: '<color>'; inherits: true; initial-value: #d2d2d7; }
+@property --header-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --header-line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --shadow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --thumb { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --glass { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-top { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-solid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-hi { syntax: '<color>'; inherits: true; initial-value: transparent; }
+.theme-changing {
+  transition: --ink var(--dur) var(--ease), --ink-2 var(--dur) var(--ease), --ink-3 var(--dur) var(--ease),
+              --line var(--dur) var(--ease), --bg var(--dur) var(--ease), --bg-2 var(--dur) var(--ease),
+              --line-strong var(--dur) var(--ease), --header-bg var(--dur) var(--ease),
+              --header-line var(--dur) var(--ease), --shadow var(--dur) var(--ease), --thumb var(--dur) var(--ease),
+              --glass var(--dur) var(--ease), --glass-top var(--dur) var(--ease),
+              --glass-solid var(--dur) var(--ease), --glass-hi var(--dur) var(--ease);
 }
+/* Elements' own colour transitions would restart every frame of the fade, so pause them meanwhile */
+.theme-changing *:not(.theme-switch__thumb), .theme-changing *::before, .theme-changing *::after { transition: none !important; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -62,6 +86,27 @@ body {
 }
 a { color: inherit; }
 img { max-width: 100%; height: auto; }
+
+/* ── Galaxy behind the page, dark theme only (drawn by main.js) ── */
+.galaxy {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%; pointer-events: none;
+  opacity: 0; transition: opacity .35s var(--ease);
+}
+:root[data-theme="dark"] .galaxy { opacity: 1; transition: none; }
+.galaxy--fx { z-index: 20; }
+
+/* ── Light theme: a contour map in the side margins (never behind the text) ── */
+.terrain {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%; pointer-events: none;
+  transition: opacity .35s var(--ease);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 440px), transparent calc(50% - 360px), transparent calc(50% + 360px), #000 calc(50% + 440px));
+  mask-image: linear-gradient(to right, #000 calc(50% - 440px), transparent calc(50% - 360px), transparent calc(50% + 360px), #000 calc(50% + 440px));
+}
+:root[data-theme="dark"] .terrain { opacity: 0; }
+@media (max-width: 899px) { .terrain { display: none; } }
+.ripples { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -215,11 +260,14 @@ img { max-width: 100%; height: auto; }
   font-family: var(--serif); font-size: 20px; line-height: 1.7; color: var(--ink);
 }
 .prose > * { margin: 0 0 1.25em; }
-.prose h2, .prose h3, .prose h4 {
+.prose h1, .prose h2, .prose h3, .prose h4 {
   font-family: var(--sans); letter-spacing: -.015em; line-height: 1.25; margin: 2em 0 .6em;
 }
+.prose h1 { font-size: 32px; font-weight: 700; letter-spacing: -.02em; }
 .prose h2 { font-size: 26px; font-weight: 700; }
 .prose h3 { font-size: 21px; font-weight: 600; }
+.prose h1 { margin-bottom: .4em; }
+.prose h1 + h2, .prose h2 + h3, .prose h3 + h4 { margin-top: .4em; }
 .prose a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .prose a:hover { color: var(--ink-2); }
 .prose ul, .prose ol { padding-left: 1.3em; }
@@ -297,6 +345,9 @@ img { max-width: 100%; height: auto; }
 .toc:hover, .toc:focus-within {
   transform: translateY(-6px); box-shadow: 0 12px 40px var(--shadow); background: var(--bg);
 }
+/* Scrollbar: hidden at rest, a thin quiet one while hovering */
+.toc { scrollbar-width: none; }
+.toc:hover, .toc:focus-within { scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
 .toc__label {
   margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .08em;
   text-transform: uppercase; color: var(--ink-2);
@@ -308,9 +359,9 @@ img { max-width: 100%; height: auto; }
 }
 .toc__item a:hover { color: var(--ink); transform: translateX(4px); }
 .toc__item--h1 a { font-size: 16px; font-weight: 600; color: var(--ink); }
-.toc__item--h2 a { font-size: 15px; font-weight: 500; color: var(--ink); }
-.toc__item--h3 a { font-size: 14px; color: var(--ink-2); padding-left: 16px; }
-.toc__item--h4 a { font-size: 13px; color: var(--ink-3); padding-left: 32px; }
+.toc__item--h2 a { font-size: 15px; font-weight: 500; color: var(--ink); padding-left: 16px; }
+.toc__item--h3 a { font-size: 14px; color: var(--ink-2); padding-left: 32px; }
+.toc__item--h4 a { font-size: 13px; color: var(--ink-3); padding-left: 48px; }
 .toc__item a.is-active { color: var(--ink); font-weight: 700; }
 
 /* Collapsed (at rest): bars only, evenly spaced. Bar length follows the heading level. */
@@ -333,6 +384,73 @@ img { max-width: 100%; height: auto; }
 .toc:focus-within .toc__label, .toc:focus-within .toc__list { opacity: 1; }
 .toc:hover .toc__bars, .toc:focus-within .toc__bars { opacity: 0; }
 @media (max-width: 1199px) { .toc { display: none; } }
+
+/* ── In-post contents box (kramdown {:toc}) — liquid glass, folds with a blurred bottom ── */
+/* Glass colours live on the root so they fade with the rest of the theme */
+:root {
+  --glass: rgba(245, 245, 247, .62);
+  --glass-top: rgba(255, 255, 255, .75);
+  --glass-solid: rgb(246, 246, 248);   /* --glass laid over the page, for the fade to land on */
+  --glass-hi: rgba(255, 255, 255, .95);
+}
+:root[data-theme="dark"] {
+  --glass: rgba(28, 28, 30, .22);
+  --glass-top: rgba(58, 58, 60, .2);
+  --glass-solid: rgba(10, 10, 12, .85);   /* translucent so stars still show through the folded bottom */
+  --glass-hi: rgba(255, 255, 255, .12);
+}
+/* Light blur in dark mode: a 24px blur would wipe the tiny stars out */
+:root[data-theme="dark"] .toc-box {
+  -webkit-backdrop-filter: blur(2px) saturate(140%);
+  backdrop-filter: blur(2px) saturate(140%);
+}
+.toc-box {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 0 0 2.5em; padding: 20px 24px 22px;
+  border-radius: 22px; border: 1px solid var(--line);
+  font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  background: linear-gradient(160deg, var(--glass-top), var(--glass) 60%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 12px 32px -14px var(--shadow), inset 0 1px 0 var(--glass-hi);
+}
+.toc-box__label {
+  margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.toc-box #markdown-toc { margin: 0; padding: 0; list-style: none; overflow: hidden; transition: max-height .45s var(--ease); }
+.toc-box #markdown-toc ul { list-style: none; margin: 0; padding-left: 16px; }
+.toc-box #markdown-toc li { margin: 0; }
+.toc-box #markdown-toc a { display: block; padding: 3px 0; color: var(--ink); text-decoration: none; }
+.toc-box #markdown-toc > li > a { font-weight: 600; padding-top: 6px; }
+.toc-box #markdown-toc ul ul a { font-size: 14px; color: var(--ink-2); }
+.toc-box #markdown-toc a:hover { color: var(--ink-2); }
+
+/* Folded: the bottom blurs and fades out, a triple arrow sits on top of it */
+.toc-box.is-collapsible { padding-bottom: 60px; }
+.toc-box__fade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--glass-solid) 75%);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%);
+  mask-image: linear-gradient(to bottom, transparent, #000 40%);
+  transition: opacity .3s var(--ease);
+}
+.toc-box:not(.is-collapsed) .toc-box__fade { opacity: 0; }
+.toc-box__toggle {
+  position: absolute; left: 50%; bottom: 12px; z-index: 1;
+  width: 36px; height: 36px; margin-left: -18px; padding: 0;
+  display: grid; place-items: center; border-radius: 8px; cursor: pointer; color: var(--ink-2);
+  background: none; border: 0;
+  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.toc-box__toggle:hover { color: var(--ink); transform: translateY(2px); }
+.toc-box__toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.toc-box__toggle svg { width: 20px; height: 20px; transition: transform .35s var(--ease); }
+.toc-box:not(.is-collapsed) .toc-box__toggle svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .toc-box #markdown-toc, .toc-box__fade, .toc-box__toggle, .toc-box__toggle svg { transition: none; }
+}
 
 /* ── Small screens ──────────────────────────── */
 @media (max-width: 560px) {
