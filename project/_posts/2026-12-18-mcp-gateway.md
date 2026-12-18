@@ -14,7 +14,7 @@ subtitle: Một điểm truy cập duy nhất dành cho AI Agent
 ## 1.1. Khi AI Agent không còn là chatbot thông minh.
 Một năm trước, mình vẫn dùng AI chủ yếu để hỏi đáp các kiến thức phổ thông. Nhưng giờ thì khác rồi, AI Agent đã có thể tự đọc log trên Kubernetes, tự tra lineage trên OpenMetadata, thậm chí tự kích hoạt lại một DAG trên Airflow. Thứ giúp AI Agent kết nối với các công cụ này còn được gọi là **Model Context Protocol (MCP)**. Bạn cứ hình dung MCP như là một đầu USB, là giao thức chuẩn để kết nối chuột, bàn phím của bạn vào máy tính. Vậy thì với mỗi hệ thống (Airflow, dbt, Spark...) được bọc bởi một *MCP server*, AI Agent cứ lấy mà kết nối vào và dùng công cụ khi cần.
 
-![alt text](assets\img\mcp-usb.png)
+![MCP like a USB]({{ '/assets/img/mcp-usb.png' | relative_url }})
 *Nguồn ảnh: Muhil Varnan V., ["What is an MCP Server? A friendly introduction for the Agentic AI world"](https://medium.com/@muhilvarnan.v/what-is-an-mcp-server-a-friendly-introduction-for-the-agentic-ai-world-50eacd573d8e), Medium.*
 
 Nghe rất tiện. Nhưng thử đặt mình vào vị trí người quản lý hạ tầng của một nhóm dữ liệu có 5 hệ thống: **Kubernetes**, **Spark History Server**, **OpenMetadata**, **dbt** và **Airflow**. Năm hệ thống là năm MCP server, năm địa chỉ khác nhau, năm kiểu đăng nhập khác nhau. Và người đang truy cập vào không còn là một kỹ sư đang chịu trách nhiệm cho từng lệnh mình gõ, mà là một chương trình chạy 24/7, ra quyết định dựa trên đầu ra của một mô hình ngôn ngữ. Lúc này câu hỏi không còn là "agent có làm được không", mà là: ___agent nào được dùng công cụ nào, và làm sao biết nó đã làm gì?___
