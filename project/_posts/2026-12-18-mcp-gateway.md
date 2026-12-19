@@ -11,7 +11,7 @@ subtitle: Một điểm truy cập duy nhất dành cho AI Agent
 </div>
 
 # 1. Giới thiệu
-## 1.1. Khi AI Agent không còn là chatbot thông minh.
+## 1.1. Khi AI Agent không còn là chatbot thông minh
 Một năm trước, mình vẫn dùng AI chủ yếu để hỏi đáp các kiến thức phổ thông. Nhưng giờ thì khác rồi, AI Agent đã có thể tự đọc log trên Kubernetes, tự tra lineage trên OpenMetadata, thậm chí tự kích hoạt lại một DAG trên Airflow. Thứ giúp AI Agent kết nối với các công cụ này còn được gọi là **Model Context Protocol (MCP)**. Bạn cứ hình dung MCP như là một đầu USB, là giao thức chuẩn để kết nối chuột, bàn phím của bạn vào máy tính. Vậy thì với mỗi hệ thống (Airflow, dbt, Spark...) được bọc bởi một *MCP server*, AI Agent cứ lấy mà kết nối vào và dùng công cụ khi cần.
 
 ![MCP like a USB]({{ '/assets/img/mcp-usb.png' | relative_url }})
@@ -19,10 +19,36 @@ Một năm trước, mình vẫn dùng AI chủ yếu để hỏi đáp các ki�
 
 Nghe rất tiện. Nhưng thử đặt mình vào vị trí người quản lý hạ tầng của một nhóm dữ liệu có 5 hệ thống: **Kubernetes**, **Spark History Server**, **OpenMetadata**, **dbt** và **Airflow**. Năm hệ thống là năm MCP server, năm địa chỉ khác nhau, năm kiểu đăng nhập khác nhau. Và người đang truy cập vào không còn là một kỹ sư đang chịu trách nhiệm cho từng lệnh mình gõ, mà là một chương trình chạy 24/7, ra quyết định dựa trên đầu ra của một mô hình ngôn ngữ. Lúc này câu hỏi không còn là "agent có làm được không", mà là: ___agent nào được dùng công cụ nào, và làm sao biết nó đã làm gì?___
 
-## 1.2. Năm vấn đề của MCP và AI Agent
+## 1.2. Thế giới đang quản trị AI Agent ra sao?
+Câu hỏi này không phải của riêng nhóm mình đặt ra. Trong năm 2026, nhà làm luật, cơ quan tiêu chuẩn và doanh nghiệp đều đang loay hoay với việc vừa tận dụng được AI để lấy lợi thế mà vẫn phải đảm bảo về mặt quản trị rủi ro.
+
+**1) [Luật Trí tuệ nhân tạo của Việt Nam](https://hethongphapluat.com/law-no-134-2025-qh15-dated-december-10-2025-on-artificial-intelligence.html).** Hiệu lực từ 1/3/2026, luật Việt Nam đặt ra nguyên tắc chung là *con người phải giữ được quyền kiểm soát và can thiệp vào quyết định, hành vi của hệ thống AI* (Điều 4). Với hệ thống rủi ro cao, nhà cung cấp còn phải lưu nhật ký hoạt động (Điều 14). Nhìn sang phía châu Âu, AI Act của EU cũng quy định rằng hệ thống rủi ro cao phải tự động ghi log ([Điều 12](https://artificialintelligenceact.eu/article/12/)) và phải để con người giám sát được ([Điều 14](https://artificialintelligenceact.eu/article/14/)). Một agent nội bộ của công ty chưa chắc bị xếp vào nhóm rủi ro cao, nhưng hướng đi chung đã rõ ràng, là phải kiểm soát được, và phải truy vết được.
+
+**2) Framework hướng dẫn gợi ý cách làm.** Singapore có hẳn một [khung quản trị dành riêng cho agentic AI](https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf). Framework này khuyên mỗi agent nên có danh tính riêng, được quản lý tập trung, và chỉ có quyền tối thiểu. Đáng chú ý hơn, nó gợi ý rằng MCP có thể đóng vai trò một *lớp quản trị*, vì MCP nằm ngay giữa agent và các hệ thống của doanh nghiệp.
+
+**3) Tiêu chuẩn kỹ thuật còn bỏ ngỏ.** Tháng 2/2026, NIST (viện tiêu chuẩn của Mỹ) công bố một [bản thảo về danh tính và phân quyền cho AI Agent](https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd). Phần lớn nội dung là câu hỏi gửi tới cộng đồng, trong đó có câu hỏi là **“làm sao xác lập ‘quyền tối thiểu’ cho một agent, khi không đoán trước được hết những việc nó sẽ cần làm?”** Ở thời điểm mình viết bài này, mình chưa thấy NIST công bố bản chính thức nào.
+
+**4) Chặng đường tiến tới AI Governance còn xa.** Trong một [khảo sát 102 doanh nghiệp của VentureBeat](https://venturebeat.com/security/17-of-40-teams-that-say-they-enforce-ai-agent-permissions-still-share-the-credentials-behind-them) hồi tháng 9/2026, 45 nơi vẫn để các agent dùng chung thông tin đăng nhập ở mức độ nào đó, và chỉ 14 nơi thu hồi được quyền của agent trong vài phút. Mẫu này còn nhỏ và không đại diện cho cả ngành, nhưng nó cho thấy chuyện phân quyền cho agent trên thực tế còn khá lỏng lẻo.
+
+## 1.3. Câu hỏi nghiên cứu
+Từ bối cảnh trên, cả bài viết xoay quanh một câu hỏi:
+
+> **Khi AI Agent truy cập nhiều hệ thống dữ liệu qua MCP, làm thế nào để giới hạn mỗi agent ở đúng những công cụ nó được phép dùng, và chứng minh được điều đó bằng log có thể kiểm tra lại?**
+
+Mình tách nó thành ba câu hỏi nhỏ:
+
+**1) Phân quyền:** một gateway duy nhất có áp được đúng quyền của *từng agent* trên *từng công cụ*, và mặc định từ chối phần còn lại không?
+
+**2) Gián tiếp:** nếu một Pod khác trong cụm bị chiếm quyền, nó có gọi thẳng vào backend mà không qua gateway được không?
+
+**3) Truy vết:** chỉ nhìn vào log, có trả lời được agent nào đã gọi công cụ nào, được cho qua hay bị chặn không?
+
+Câu hỏi đang dừng ở mức *công cụ*, chưa bàn tới mức chi tiết trên từng tài nguyên (ví dụ agent được gọi `trigger_dag`, nhưng với DAG nào?), cũng không bàn chuyện agent bị lừa bằng `prompt injection`. MCP Gateway có thể hạn chế tối thiểu hậu quả của một agent bị lừa, chứ không ngăn được việc nó bị lừa.
+
+## 1.4. Năm vấn đề của MCP và AI Agent
 Khi agent nối thẳng tới từng MCP server, mình và Huy (teammate của mình trong project này) cùng sự hướng dẫn của anh *Đinh Văn An* liệt kê ra được năm vấn đề.
 
-**1) Xác thực bị phân tán.** Kubernetes dùng kubeconfig, Airflow dùng token API, OpenMetadata dùng tài khoản người dùng. Muốn cấp hay thu hồi quyền cho một agent là phải đi năm nơi. 
+**1) Xác thực bị phân tán.** Kubernetes dùng kubeconfig, Airflow dùng token API, OpenMetadata dùng tài khoản người dùng. Muốn cấp hay thu hồi quyền cho một agent là phải đi năm nơi.
 
 **2) Phân quyền quá đơn giản.** Quyền được cấp theo tài khoản chứ không theo công cụ. Một agent đáng lẽ chỉ cần *quyền xem* DAG, nhưng đã có thông tin đăng nhập Airflow thì nó *kích hoạt* hay *tạm dừng* DAG cũng được luôn.
 
@@ -30,10 +56,10 @@ Khi agent nối thẳng tới từng MCP server, mình và Huy (teammate của m
 
 **4) Có đường vòng.** Giả sử mình đã làm một lớp chặn ở phần đăng nhập thì vẫn chưa đủ. Mặc định, Kubernetes cho phép mọi Pod gọi được mọi Pod khác. Nếu một Pod bất kỳ trong cụm bị chiếm quyền, nó có thể gọi thẳng vào backend MCP và bỏ qua gateway, nghĩa là không qua xác thực, không qua phân quyền và không để lại log.
 
-**5) Chính sách phần quyền khó kiểm thử.** Muốn test quy tắc phân quyền trên hệ thống thật thì vừa rủi ro, vừa mất công. Không có môi trường thử nghiệm để thực nghiệm lại.
+**5) Chính sách phân quyền khó kiểm thử.** Muốn test quy tắc phân quyền trên hệ thống thật thì vừa rủi ro, vừa mất công. Không có môi trường thử nghiệm để thực nghiệm lại.
 
 # 2. Mục tiêu
-Ý tưởng rất đơn giản: thay vì để agent tự do di chuyển bên trong hệ thống, hoặc chỉ xây dựng một lớp chặn duy nhất ở phần đăng nhập. Mình sẽ phân quyền với nguyên tắc **tối thiểu**, và chỉ mở rộng ra khi có request. Đương nhiên sẽ cần phải tracking và ghi log để kiểm soát bất thường.
+Ý tưởng rất đơn giản: thay vì để agent tự do di chuyển bên trong hệ thống, hoặc chỉ xây dựng một lớp chặn duy nhất ở phần đăng nhập, mình sẽ phân quyền với nguyên tắc **tối thiểu**, và chỉ mở rộng ra khi có request. Đương nhiên sẽ cần phải tracking và ghi log để kiểm soát bất thường.
 
 Dịch sang ngôn ngữ kỹ thuật, mình đặt ra năm mục tiêu cho bản proof of concept (PoC) này:
 
@@ -60,7 +86,7 @@ Nguyên tắc đầu tiên mình đặt ra là **ưu tiên cấu hình hơn vi�
 | **Keycloak** | cấp token (JWT) và vai trò cho người dùng lẫn agent | 26.2.5 |
 | **FastMCP** (Python) | 5 mock MCP server, giả lập 21 công cụ | — |
 | **Alloy, Loki, Grafana** | thu log, lưu log, vẽ dashboard allow/deny | — |
-| **MCP Python SDK**, MCP Inspector | Bộ kiểm thử gọi thật vào gateway | SDK 1.30.0 |
+| **MCP Python SDK**, MCP Inspector | bộ kiểm thử gọi thật vào gateway | SDK 1.30.0 |
 
 ## 3.2. Kiến trúc
 Hệ thống gồm năm khối, mỗi khối nằm trong một *namespace* Kubernetes riêng (namespace là cách Kubernetes gom các Pod liên quan vào một nhóm, nhờ đó luật mạng có thể viết theo cả nhóm thay vì theo từng Pod):
@@ -90,7 +116,7 @@ Giờ thử đi theo một lệnh gọi công cụ, từ lúc agent lấy token 
 
 **(5) Chuyển danh tính và xóa token.** Gateway ghi danh tính đã xác thực vào ba header: `x-forwarded-user` (tên tài khoản), `x-forwarded-groups` (danh sách vai trò) và `x-agent-id` (lấy từ `azp`). Ba header này luôn bị **ghi đè**, nên nếu client tự gửi kèm `x-forwarded-user: admin` thì giá trị đó cũng bị thay bằng giá trị thật trong token. Sau đó gateway **xóa header `Authorization`** rồi mới chuyển yêu cầu xuống MCP server. Backend biết ai đang gọi qua header, nhưng không bao giờ cầm được token gốc. Lỡ một backend bị chiếm quyền thì kẻ tấn công cũng không có token để đem đi gọi hệ thống khác.
 
-**(6) Riêng với OpenMetadata:** OpenMetadata là backend duy nhất tự kiểm tra token, nên thay vì xóa token, gateway đổi token gốc lấy một token mới có `aud` dành riêng cho OpenMetadata (cơ chế *token exchange*, RFC 8693). OpenMetadata nhờ đó tự áp quyền theo đúng người gọi. 
+**(6) Riêng với OpenMetadata.** OpenMetadata là backend duy nhất tự kiểm tra token, nên thay vì xóa token, gateway đổi token gốc lấy một token mới có `aud` dành riêng cho OpenMetadata (cơ chế *token exchange*, RFC 8693). OpenMetadata nhờ đó tự áp quyền theo đúng người gọi.
 
 **(7) Ghi access log.** Mọi lệnh gọi, dù được cho qua hay bị chặn ở bước (3) hay (4), đều được ghi vào access log của gateway kèm tên người dùng, mã agent, vai trò, target, tên công cụ và mã trạng thái HTTP. Token không bao giờ được ghi vào log.
 
@@ -270,7 +296,7 @@ Secret nằm trong Kubernetes Secret `agent-client-secrets` (namespace `keycloak
 
 **2) Secret dài 256 bit, sinh ngẫu nhiên, ghi thẳng vào Kubernetes Secret.** Không in ra màn hình, không commit lên git. File cấu hình realm chỉ giữ biến giữ chỗ kiểu `${CLUSTER_OBSERVER_AGENT_SECRET}`.
 
-**3) Người và agent ở chung một realm, nhận vai trò từ chung client `mcp-gateway`.** Gateway nhờ vậy chỉ cần tin một nơi cấp token và một bộ quy tắc.
+**3) Người và agent ở chung một realm, nhận vai trò từ cùng một client `mcp-gateway`.** Gateway nhờ vậy chỉ cần tin một nơi cấp token và một bộ quy tắc.
 
 **4) Nạp agent bằng *partial import*** của Keycloak, để phần realm của người dùng được giữ nguyên.
 
@@ -391,7 +417,7 @@ Kết quả, nói ngắn gọn:
 | Pod ở namespace `default` gọi được backend | 0 | 0 |
 | Khởi động ấm đạt kiểm thử (5 lần liên tiếp) | 5 | 5 |
 
-Hai dòng mình thích nhất: `incident-response-agent`, agent duy nhất mang hai vai trò, nhận đúng **7** công cụ (4 radar + 3 Spark), đúng nguyên tắc hợp quyền. Còn `no-access-agent` nhận về danh sách **trống**, dù chính sách không có một quy tắc từ chối nào. Mặc định từ chối hoạt động đúng như thiết kế.
+Hai kết quả mình thích nhất: `incident-response-agent`, agent duy nhất mang hai vai trò, nhận đúng **7** công cụ (4 radar + 3 Spark), đúng nguyên tắc hợp quyền. Còn `no-access-agent` nhận về danh sách **trống**, dù chính sách không có một quy tắc từ chối nào. Mặc định từ chối hoạt động đúng như thiết kế.
 
 Về tốc độ, khi cụm và image đã có sẵn, áp toàn bộ cấu hình mất trung bình **4,15 giây**, hệ thống sẵn sàng phục vụ sau khoảng **5,2 giây**, và một lượt kiểm thử toàn bộ ma trận mất thêm chưa đến **2 giây**. Năm lần chạy liên tiếp đều đạt, nghĩa là chạy lại script không làm đổi danh tính hay khóa ký, token đang dùng vẫn hợp lệ.
 
@@ -406,7 +432,7 @@ Lưu ý là xóa cụm kind **không** tự tắt hai nhóm container Compose c�
 
 # 7. Những điều cần cân nhắc
 ## 7.1. Cấu hình sai không báo lỗi
-Ba lỗi mình gặp, cả ba đều im lặng mà không gửi thông báo ở bất kì đâu:
+Ba lỗi mình gặp, cả ba đều im lặng mà không gửi thông báo ở bất kỳ đâu:
 
 **1)** Khối biến đổi header bị đặt lồng nhầm vào trong khối xác thực JWT. Kubernetes từ chối file mới, nhưng **chính sách cũ vẫn chạy**, nên header danh tính giả vẫn tới được backend.
 
@@ -425,7 +451,7 @@ Chuyện `Deny` thắng `Allow` và xét theo người gọi ở [mục 5.5](#55
 ## 7.4. Những chỗ mình chưa làm xong
 Thú thật là PoC này chưa trọn vẹn, mình ghi ra đây để không ai tưởng nó đã sẵn sàng cho production:
 
-**1) Chiều từ chối của xác thực chưa có Log lưu lại.** Thiếu token → 401, gửi header giả, token gốc không tới backend: mình đã chạy bằng curl nhưng không giữ đầu ra. Token sai chữ ký, sai audience, hết hạn thì chưa có kịch bản. Đây lại chính là chiều kẻ tấn công hay thử đầu tiên.
+**1) Chiều từ chối của xác thực chưa có log lưu lại.** Thiếu token → 401, gửi header giả, token gốc không tới backend: mình đã chạy bằng curl nhưng không giữ đầu ra. Token sai chữ ký, sai audience, hết hạn thì chưa có kịch bản. Đây lại chính là chiều kẻ tấn công hay thử đầu tiên.
 
 **2) Log và cấu hình hiện tại chưa khớp hoàn toàn.** Log được ghi khi cả 5 target đều là mock. Sau đó cấu hình đã chuyển 3 target sang phần mềm thật, nhưng chưa có lượt kiểm thử đầu cuối nào trên cấu hình mới này.
 
@@ -447,19 +473,19 @@ Nếu phải tóm cả project vào vài lời khuyên cho một nhóm sắp đ�
 Bước tiếp theo của mình là lấp các khoảng trống log ở [mục 7.4](#74-những-chỗ-mình-chưa-làm-xong), rồi đi tiếp sang phân quyền ở mức tài nguyên (bắt đầu từ Kubernetes RBAC theo namespace), xoay vòng secret của agent, và cảnh báo khi số lệnh bị chặn tăng bất thường.
 
 # FAQ
-### Sao không cấp cho mỗi agent một token riêng của từng hệ thống cho nhanh?
+## Sao không cấp cho mỗi agent một token riêng của từng hệ thống cho nhanh?
 Được, nhưng bạn quay lại đúng vấn đề số 1 và số 3: quản lý quyền ở năm nơi, log ở năm nơi. Một agent có năm loại token thì thu hồi phải làm ở năm nơi. Gateway gom tất cả về một token và một access log.
 
-### Sao gateway trả 400 mà không phải 403?
+## Sao gateway trả 400 mà không phải 403?
 Đó là hành vi của agentgateway: công cụ không có quyền bị coi như không tồn tại. Ưu điểm là không để lộ hệ thống có những công cụ gì. Nhược điểm là khó phân biệt với lỗi gõ sai tên (xem [mục 7.3](#73-lỗi-phân-quyền-trông-y-hệt-lỗi-gõ-sai-tên)).
 
-### Ẩn công cụ khỏi danh sách rồi thì cần chặn lúc gọi nữa làm gì?
+## Ẩn công cụ khỏi danh sách rồi thì cần chặn lúc gọi nữa làm gì?
 Vì một client biết trước tên công cụ không bắt buộc phải gọi `tools/list` trước. Mình đã thử: rút quyền một công cụ, danh sách còn 20, gọi thẳng tên công cụ đó thì nhận 400, và access log ghi `duration=0ms`, tức gateway tự trả lỗi mà không hề chuyển xuống backend.
 
-### Có dùng gateway này với Claude Code, Cursor hay các MCP client khác được không?
+## Có dùng gateway này với Claude Code, Cursor hay các MCP client khác được không?
 Về nguyên tắc là được, miễn client hỗ trợ MCP qua HTTP (Streamable HTTP) và cho phép gắn header `Authorization`. Bạn trỏ client tới `http://localhost:8080/mcp` và kẹp token vào. Bộ kiểm thử của mình dùng MCP Python SDK và MCP Inspector, các client khác mình chưa thử trực tiếp.
 
-### Đưa lên production thì cần thêm gì?
+## Đưa lên production thì cần thêm gì?
 Ít nhất là: đổi toàn bộ mật khẩu mặc định, dùng kho quản lý bí mật chuyên dụng thay cho Kubernetes Secret thuần, chạy nhiều bản sao gateway cho tính sẵn sàng cao, đo độ trễ mà gateway thêm vào mỗi lệnh, và lấp hết các khoảng trống ở [mục 7.4](#74-những-chỗ-mình-chưa-làm-xong).
 
 # Đọc thêm
@@ -469,6 +495,15 @@ Về nguyên tắc là được, miễn client hỗ trợ MCP qua HTTP (Streamab
 - [Keycloak, tài liệu về service account và client credentials](https://www.keycloak.org/docs/latest/server_admin/)
 - [RFC 8693, OAuth 2.0 Token Exchange](https://datatracker.ietf.org/doc/html/rfc8693)
 - [Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+
+# Nguồn trích dẫn
+- Muhil Varnan V., [What is an MCP Server? A friendly introduction for the Agentic AI world](https://medium.com/@muhilvarnan.v/what-is-an-mcp-server-a-friendly-introduction-for-the-agentic-ai-world-50eacd573d8e), Medium (nguồn ảnh MCP như cổng USB)
+- [Luật Trí tuệ nhân tạo của Việt Nam (Luật số 134/2025/QH15)](https://hethongphapluat.com/law-no-134-2025-qh15-dated-december-10-2025-on-artificial-intelligence.html)
+- [EU AI Act, Điều 12: Record-keeping](https://artificialintelligenceact.eu/article/12/)
+- [EU AI Act, Điều 14: Human oversight](https://artificialintelligenceact.eu/article/14/)
+- IMDA Singapore, [Model AI Governance Framework for Agentic AI](https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf)
+- NIST, [Accelerating the Adoption of Software and AI Agent Identity and Authorization (bản thảo)](https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd)
+- VentureBeat, [17 of 40 teams that say they enforce AI agent permissions still share the credentials behind them](https://venturebeat.com/security/17-of-40-teams-that-say-they-enforce-ai-agent-permissions-still-share-the-credentials-behind-them)
 
 # Acknowledgement
 Best teammate: Nguyen Tran Thai Huy | [Linkedin](https://www.linkedin.com/in/thai-huy-nguyen-tran-732787343/)
