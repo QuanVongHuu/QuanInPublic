@@ -213,7 +213,7 @@
     return { x: x, y: R(60, H - 60), scale: R(.7, 1.15), tilt: R(-.35, .35) };
   }
 
-  // Visitors that cross the sky now and then: a ring ship turning slowly, or an astronaut tumbling by
+  // Visitors that cross the sky now and then: a ring ship spinning as it goes, or an astronaut tumbling by
   var visitor = null, nextVisitor = 0;
   function spawnVisitor(now) {
     var kind = Math.random() < .5 ? 'ship' : 'astronaut', left = Math.random() < .5;
@@ -226,7 +226,7 @@
     };
   }
   function drawShip(c, now, p) {
-    var R = 17, spin = now / 9000;
+    var R = 17, spin = now / 1000; // one full turn every ~6 seconds
     c.rotate(p.tilt);
     // faint glow from the drive, trailing behind
     var dir = p.vx > 0 ? -1 : 1, eg = c.createRadialGradient(dir * 7, 0, 0, dir * 7, 0, 14);
@@ -710,6 +710,154 @@
   btn.addEventListener('click', function () { set(box.classList.contains('is-collapsed')); });
   // Tabbing into a hidden link opens the box so focus is never invisible
   list.addEventListener('focusin', function () { if (box.classList.contains('is-collapsed')) set(true); });
+})();
+
+// ── Expanding code blocks (copy + expand buttons, top right) and images (click, then zoom) ──
+(function () {
+  var blocks = document.querySelectorAll('.prose div.highlight');
+  var images = document.querySelectorAll('.prose img');
+  if (!blocks.length && !images.length) return;
+  var ICONS = {
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    done: '<polyline points="4 12 10 18 20 6"/>',
+    expand: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><path d="M21 3l-7 7M3 21l7-7"/>',
+    close: '<path d="M5 5l14 14M19 5L5 19"/>'
+  };
+  function setLook(btn, icon, label) {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[icon] + '</svg>';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+  function button(icon, label, onClick) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-btn';
+    setLook(btn, icon, label);
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+  // Every block gets a copy button, plus one more: expand on the page, close when expanded
+  function addTools(block, second) {
+    var timer;
+    var copy = button('copy', 'Copy code', function () {
+      navigator.clipboard.writeText(block.querySelector('pre').textContent.replace(/\n$/, '')).then(function () {
+        setLook(copy, 'done', 'Copied');
+        clearTimeout(timer);
+        timer = setTimeout(setLook, 1600, copy, 'copy', 'Copy code');
+      });
+    });
+    var tools = document.createElement('div');
+    tools.className = 'code-tools';
+    tools.appendChild(copy);
+    tools.appendChild(second);
+    block.appendChild(tools);
+  }
+
+  // One dialog, refilled each time; the browser handles Esc and gives focus back on close
+  var modal = document.createElement('dialog');
+  document.body.appendChild(modal);
+  function openModal(className, label, content) {
+    modal.className = 'modal ' + className;
+    modal.setAttribute('aria-label', label);
+    modal.replaceChildren.apply(modal, content);
+    modal.showModal();
+  }
+  function closeButton() { return button('close', 'Close', function () { modal.close(); }); }
+  // A click outside lands on the dialog itself. It must also start there, so
+  // selecting code and letting go outside doesn't close it.
+  var downOutside = false;
+  modal.addEventListener('pointerdown', function (e) { downOutside = e.target === modal; });
+  modal.addEventListener('click', function (e) { if (downOutside && e.target === modal) modal.close(); });
+
+  blocks.forEach(function (block) {
+    addTools(block, button('expand', 'Expand code', function () {
+      var copy = block.parentNode.cloneNode(true); // the wrapper carries the language class
+      copy.querySelector('.code-tools').remove();
+      addTools(copy.querySelector('.highlight'), closeButton());
+      openModal('modal--code prose', 'Expanded code', [copy]);
+    }));
+  });
+
+  // Images: wheel or pinch to zoom, drag to move around, click to zoom in and back out
+  var MAX_ZOOM = 6;
+  function zoomable(img) {
+    var scale = 1, x = 0, y = 0; // x, y: how far the image has moved from the centre
+    var fingers = {}, moved = false;
+    function apply(ease) {
+      // Never drag an edge of the image past the edge of the screen
+      var maxX = Math.max(0, (img.offsetWidth * scale - modal.clientWidth) / 2);
+      var maxY = Math.max(0, (img.offsetHeight * scale - modal.clientHeight) / 2);
+      x = Math.min(maxX, Math.max(-maxX, x));
+      y = Math.min(maxY, Math.max(-maxY, y));
+      img.classList.toggle('is-easing', !!ease);
+      img.classList.toggle('is-zoomed', scale > 1);
+      img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+    }
+    // Zoom while keeping the point under the cursor (or between the fingers) in place
+    function zoomTo(next, clientX, clientY, ease) {
+      next = Math.min(MAX_ZOOM, Math.max(1, next));
+      var px = clientX - modal.clientWidth / 2, py = clientY - modal.clientHeight / 2;
+      x = px - (px - x) * next / scale;
+      y = py - (py - y) * next / scale;
+      scale = next;
+      apply(ease);
+    }
+    function grip() { // middle of the fingers, and the distance between them
+      var p = Object.keys(fingers).map(function (id) { return fingers[id]; });
+      var q = p[1] || p[0];
+      return { x: (p[0].x + q.x) / 2, y: (p[0].y + q.y) / 2, gap: Math.hypot(p[0].x - q.x, p[0].y - q.y) };
+    }
+    img.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var delta = e.deltaY * (e.deltaMode ? 30 : 1); // some browsers count lines, not px
+      zoomTo(scale * Math.exp(-delta * (e.ctrlKey ? .01 : .002)), e.clientX, e.clientY); // ctrlKey: trackpad pinch
+    }, { passive: false });
+    img.addEventListener('pointerdown', function (e) {
+      if (!Object.keys(fingers).length) moved = false;
+      fingers[e.pointerId] = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY };
+      img.setPointerCapture(e.pointerId);
+    });
+    img.addEventListener('pointermove', function (e) {
+      var f = fingers[e.pointerId];
+      if (!f) return;
+      if (Math.hypot(e.clientX - f.startX, e.clientY - f.startY) > 4) moved = true;
+      var before = grip();
+      f.x = e.clientX; f.y = e.clientY;
+      var after = grip();
+      x += after.x - before.x;
+      y += after.y - before.y;
+      if (before.gap) zoomTo(scale * after.gap / before.gap, after.x, after.y);
+      else apply();
+    });
+    function lift(e) { delete fingers[e.pointerId]; }
+    img.addEventListener('pointerup', lift);
+    img.addEventListener('pointercancel', lift);
+    img.addEventListener('click', function (e) {
+      if (!moved) zoomTo(scale > 1 ? 1 : 2.5, e.clientX, e.clientY, true);
+    });
+  }
+
+  images.forEach(function (img) {
+    if (img.closest('a')) return; // a linked image keeps its link
+    function expand() {
+      var big = new Image();
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      big.draggable = false;
+      zoomable(big);
+      var tools = document.createElement('div');
+      tools.className = 'code-tools';
+      tools.appendChild(closeButton());
+      openModal('modal--image', img.alt || 'Expanded image', [big, tools]);
+    }
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Expand image' + (img.alt ? ': ' + img.alt : ''));
+    img.addEventListener('click', expand);
+    img.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); expand(); }
+    });
+  });
 })();
 
 // ── Links inside post text open in a new tab ──

@@ -15,6 +15,20 @@
   --thumb: #ffffff;
   color-scheme: light;
 
+  /* Code colours: VS Code Light+ */
+  --code-fg: #000000;
+  --code-inline: #800000;
+  --code-comment: #008000;
+  --code-keyword: #0000ff;
+  --code-string: #a31515;
+  --code-escape: #ee0000;
+  --code-number: #098658;
+  --code-func: #795e26;
+  --code-type: #267f99;
+  --code-var: #001080;
+  --code-yaml-key: #800000;
+  --code-yaml-value: #0000ff;
+
   /* System fonts like Substack: SF Pro on Apple, Segoe UI on Windows, Roboto on Android.
      Serif: New York on Apple devices, Source Serif elsewhere */
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
@@ -40,6 +54,20 @@
   --shadow: rgba(0, 0, 0, .6);
   --thumb: #636366;
   color-scheme: dark;
+
+  /* Code colours: VS Code Dark+ */
+  --code-fg: #d4d4d4;
+  --code-inline: #ce9178;
+  --code-comment: #6a9955;
+  --code-keyword: #569cd6;
+  --code-string: #ce9178;
+  --code-escape: #d7ba7d;
+  --code-number: #b5cea8;
+  --code-func: #dcdcaa;
+  --code-type: #4ec9b0;
+  --code-var: #9cdcfe;
+  --code-yaml-key: #569cd6;
+  --code-yaml-value: #ce9178;
 }
 
 /* Smooth colour fade while switching theme (the class is added briefly by main.js).
@@ -287,6 +315,8 @@ h1, h2, h3, h4, .post__subtitle, .page__lead, .post-nav__title { text-wrap: pret
 .prose hr { border: 0; text-align: center; margin: 2.5em 0; }
 .prose hr::before { content: "· · ·"; letter-spacing: .6em; color: var(--ink-3); }
 .prose img { display: block; margin: 2em auto; border-radius: 12px; }
+.prose img[role="button"] { cursor: zoom-in; }
+.prose img[role="button"]:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 3px; }
 .prose img:has(+ em) { margin-bottom: .7em; }
 .prose img + em {
   display: block; text-align: center; margin: 0 0 2em;
@@ -294,13 +324,64 @@ h1, h2, h3, h4, .post__subtitle, .page__lead, .post-nav__title { text-wrap: pret
 }
 .prose code {
   font-family: var(--mono); font-size: .8em; background: var(--bg-2);
-  padding: .15em .4em; border-radius: 6px;
+  padding: .15em .4em; border-radius: 6px; color: var(--code-inline);
 }
 .prose pre {
   font-size: 15px; line-height: 1.6; background: var(--bg-2);
   padding: 18px 20px; border-radius: 12px; overflow-x: auto;
 }
-.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose pre code { background: none; padding: 0; font-size: inherit; color: var(--code-fg); }
+.prose .highlight { margin: 0; }
+.prose div.highlight { position: relative; }
+.code-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; border-radius: 8px; background: var(--bg-2); }
+.code-btn {
+  width: 32px; height: 32px; padding: 7px;
+  border: 0; border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.code-btn:hover { color: var(--ink); background: var(--line); }
+.code-btn:focus-visible { outline: 2px solid var(--ink-2); }
+.code-btn svg { display: block; width: 18px; height: 18px; }
+
+/* Expanded code block or image: centred over a dimmed, blurred page */
+.modal { margin: auto; padding: 0; border: 0; background: none; }
+.modal::backdrop {
+  background: rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.modal[open], .modal[open]::backdrop { animation: modal-in var(--dur, .2s) ease; }
+@keyframes modal-in { from { opacity: 0; } }
+html:has(.modal[open]) { overflow: hidden; scrollbar-gutter: stable; }
+
+.modal--code {
+  width: fit-content; min-width: min(680px, 94vw); max-width: 94vw; max-height: none;
+  border-radius: 12px; overflow: visible; box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+}
+.modal--code > * { margin: 0; }
+.modal--code pre { max-height: 88vh; padding-right: 96px; overflow: auto; }
+
+/* The image dialog covers the whole screen, so a zoomed image can use all of it */
+.modal--image { width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; touch-action: none; }
+.modal--image[open] { display: grid; place-items: center; }
+.modal--image img {
+  grid-area: 1 / 1; max-width: min(94vw, 1100px); max-height: 80vh; border-radius: 12px; background: var(--bg);
+  cursor: zoom-in; user-select: none; -webkit-user-select: none;
+}
+.modal--image img.is-zoomed { cursor: grab; }
+.modal--image img.is-zoomed:active { cursor: grabbing; }
+.modal--image img.is-easing { transition: transform var(--dur) var(--ease); }
+
+/* Syntax colours — the short class names come from Rouge, Jekyll's highlighter */
+.highlight :is(.c, .c1, .cm, .cs, .cd, .ch) { color: var(--code-comment); }
+.highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nt, .ow) { color: var(--code-keyword); }
+.highlight :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .sh, .sx, .dl) { color: var(--code-string); }
+.highlight .se { color: var(--code-escape); }
+.highlight :is(.m, .mb, .mf, .mh, .mi, .mo, .il) { color: var(--code-number); }
+.highlight :is(.nb, .nf, .fm, .nd) { color: var(--code-func); }
+.highlight :is(.nc, .nn) { color: var(--code-type); }
+.highlight :is(.n, .na, .nl, .nv, .vi, .vg) { color: var(--code-var); }
+.language-yaml .highlight .na { color: var(--code-yaml-key); }
+.language-yaml .highlight :is(.s, .s1, .s2, .nv) { color: var(--code-yaml-value); }
 .prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-family: var(--sans); font-size: 15px; }
 .prose th, .prose td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 

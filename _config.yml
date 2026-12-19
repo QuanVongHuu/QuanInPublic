@@ -44,8 +44,6 @@ permalink: /:categories/:year/:month/:title/
 markdown: kramdown
 kramdown:
   input: GFM
-  syntax_highlighter_opts:
-    disable: true
 
 plugins:
   - jekyll-feed
