@@ -487,13 +487,18 @@
     var lines = [], index = [], y0 = i * BAND, rows = BAND / STEP;
     var edge = Math.floor((W / 2 - COLUMN) / STEP) + 1; // columns per margin
     if (edge > 0) {
-      var cols = Math.ceil(W / STEP), xs = [];
+      var cols = Math.ceil(W / STEP), xs = [], heights = {};
+      // heights down one grid line; each point is shared by four squares, so work it out once
+      function column(cx) {
+        if (!heights[cx]) { var h = heights[cx] = []; for (var r = 0; r <= rows; r++) h.push(height(cx * STEP, y0 + r * STEP)); }
+        return heights[cx];
+      }
       for (var cx = 0; cx < cols; cx++) if (cx < edge || cx >= cols - edge) xs.push(cx);
       xs.forEach(function (cx) {
-        var x = cx * STEP;
+        var x = cx * STEP, left = column(cx), right = column(cx + 1);
         for (var r = 0; r < rows; r++) {
           var y = y0 + r * STEP;
-          var a = height(x, y), b = height(x + STEP, y), c = height(x + STEP, y + STEP), d = height(x, y + STEP);
+          var a = left[r], b = right[r], c = right[r + 1], d = left[r + 1];
           var lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
           for (var k = Math.floor(lo / LEVEL) + 1; k * LEVEL <= hi; k++) {
             var t = k * LEVEL, pts = [];
@@ -527,7 +532,7 @@
     fctx.clearRect(0, 0, W, H);
     if (root.getAttribute('data-theme') === 'dark') return;
     var off = window.scrollY * DRIFT, first = Math.floor(off / BAND), last = Math.floor((off + H) / BAND);
-    [['lines', 'rgba(29,29,31,.07)', .8], ['index', 'rgba(29,29,31,.13)', 1]].forEach(function (s) {
+    [['lines', 'rgba(29,29,31,.13)', 1], ['index', 'rgba(29,29,31,.20)', 1]].forEach(function (s) {
       ctx.strokeStyle = s[1]; ctx.lineWidth = s[2];
       ctx.beginPath();
       for (var i = first; i <= last; i++) stroke(band(i)[s[0]], i * BAND - off);
@@ -706,3 +711,10 @@
   // Tabbing into a hidden link opens the box so focus is never invisible
   list.addEventListener('focusin', function () { if (box.classList.contains('is-collapsed')) set(true); });
 })();
+
+// ── Links inside post text open in a new tab ──
+document.querySelectorAll('.prose a[href]').forEach(function (a) {
+  if (a.getAttribute('href').charAt(0) === '#') return; // in-page anchors stay put
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+});

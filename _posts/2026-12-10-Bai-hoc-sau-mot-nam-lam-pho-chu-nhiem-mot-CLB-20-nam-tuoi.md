@@ -11,6 +11,7 @@ subtitle: Ánh xạ từ công việc quản trị đội nhóm sang quản tr�
 </div>
 
 ![ITB-Business-Intelligence-10]({{ '/assets/img/ITB-BI10.jpg' | relative_url }})
+*[ITB](https://www.facebook.com/itbclub.uel) Business Intelligence 10.*
 
 # 1. Phải luôn có kế hoạch
 ## 1.1. Tầm nhìn dài hạn và biết mình đang làm gì
@@ -65,6 +66,7 @@ Khi đã hiểu đúng và sử dụng thuần thục công cụ này, ta sẽ g
 Có những điều hằng ngày tưởng chừng đơn giản nhưng chỉ khi được nhân rộng theo diện tích (số người) và thời gian (thói quen), chúng trở thành một cuộc cách mạng mới. Thử hình dung cuộc sống của chúng ta trước và sau khi có AI, có người sẽ bảo rằng "tôi vẫn sử dụng lối tư duy logic từ kĩ năng tra cứu thông tin Google sang cho công cụ AI, và điều đó chưa bao giờ đổi". Điều đó vẫn đúng, nhưng chưa đủ, vì mình tin rằng công cụ có ảnh hưởng lớn đến tư duy. **Vì bất kì công cụ nào cũng đều là sự đóng gói tư duy của người tạo ra nó**. Thử lấy ví dụ đơn giản hơn AI nhé, khi ta đổi từ sổ sách ghi tay sang Excel, ta học thêm tư duy về quản trị con số theo cột và dòng, đây là nguyên lý thiết kế cơ bản của Excel đúng không? Tiếp nhé, bạn nhớ sự kiện Apple ra mắt chiếc iPhone đầu tiên vào 2007 không? Steve Jobs muốn ta dùng điện thoại như là thiết bị tất cả trong một (all-in-one device), một công cụ đơn giản và effortless. Thử nhìn hiện tại mà xem, thứ duy nhất ta không thể thiếu khi ra ngoài là điện thoại cảm ứng có chức năng giải trí toàn diện cùng với khả năng kết nối internet và thay thế cả chiếc ví của bạn phải không? 
 
 ![iPhone 2007]({{ '/assets/img/Iphone-2007.png' | relative_url }})
+*Steve Jobs giới thiệu chiếc iPhone đầu tiên, 2007. Nguồn: [David Paul Morris/Getty Images](https://www.gettyimages.co.uk/detail/news-photo/apple-ceo-steve-jobs-holds-up-the-new-iphone-that-was-news-photo/72955624)*
 
 Vì vậy hãy thử dành thời gian ra để nhìn nhận xem mình có đang chậm lại hay không và liệu đã đến lúc thay thế cái cũ hay chưa? Câu hỏi quan trọng hơn là **liệu bạn có dám đứng lên chống lại sự tụt hậu đó?**
 
@@ -80,6 +82,7 @@ Di chuyển tới level 3 sẽ là 4 Trưởng Ban, tương ứng 4 Ban chuyên 
 Tầng cao nhất chắc chắn là Chủ nhiệm câu lạc bộ, người nắm toàn bộ việc vận hành của một tổ chức 50 con người.
 
 ![Cấu trúc nhân sự CLB ITB]({{ '/assets/img/itb-hierarchy.jpg' | relative_url }})
+*Cấu trúc nhân sự.*
 
 ## 3.1. Mệt mỏi vì biết quá nhiều
 {: #met-moi}
@@ -100,6 +103,7 @@ Mình biết là bạn tâm huyết cỡ nào với đống công việc đấy,
 Quay lại ví dụ ở phần [3.1](#met-moi), mình đã chọn một cách tiếp cận đơn giản hơn cho mình và cả leader level 2. Trước khi bắt đầu lên kế hoạch chi tiết, mình tạo ra một bảng công việc thống nhất về timeline và trình tự công việc trước sau. Mình xác định đâu là milestone - là cột mốc không được sai hay trễ hạn, là những điểm neo chí mạng ảnh hưởng tới toàn chương trình. Khi đó, mình ra tín hiệu rằng mình chỉ quan tâm 2 điều: **Một là**, với những mốc cố định, leader level 2 chỉ cần báo cáo tiến độ dựa vào đó. **Hai là**, các công việc chi tiết để hoàn thành các milestone là hoàn toàn do leader level 2 quyết định, mình không cần quá đau đầu vì việc này, và các bạn ý phải hoàn toàn chịu trách nhiệm về tiến độ. Việc mình chỉ quản lý tổng thể là cách để các bạn đó cảm nhận được ownership của mình đối với công việc, cũng như là một cơ hội để phát triển kĩ năng dẫn dắt đội nhóm. Vì thế trong suốt toàn bộ chương trình, chỉ khi có sự cố mình mới phải đi xuống level 1 để xem chuyện gì đang xảy ra để khắc phục kịp thời. Nhược điểm là, mình cảm giác mình hơi vô tâm, vì đắng cay ngọt bùi cũng sẽ để lead level 2 chạy sụt quần trước, mình thấy không ổn thì mới nhảy vào :))). (Sorry Minh, Tiên, Châu)
 
 ![Ban Nghiên Cứu - ITB Club]({{ '/assets/img/RS-BI10.jpg' | relative_url }})
+*Ban Nghiên Cứu, [CLB ITB](https://www.facebook.com/itbclub.uel).*
 
 
 Tóm lại là, việc chắt lọc nội dung trước khi đưa cho ai đó nên là thói quen và là quy trình trong tổ chức. Việc báo cáo có hệ thống không chỉ giúp người báo cáo rà soát lại, mà còn giúp cho các bậc quản lý cao có nhiều thời gian để nghĩ nhanh, làm nhanh và còn thời gian để mà nghĩ xa hơn cho con đường phát triển của toàn bộ tổ chức.

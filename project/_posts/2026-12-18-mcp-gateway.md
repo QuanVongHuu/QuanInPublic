@@ -76,6 +76,7 @@ Hệ thống gồm năm khối, mỗi khối nằm trong một *namespace* Kuber
 **5) Giám sát:** Alloy, Loki, Grafana.
 
 ![Kiến trúc MCP Gateway]({{ '/assets/img/mcp-gateway-architecture.png' | relative_url }})
+*Kiến trúc MCP Gateway: agent đi qua gateway trước khi tới các MCP server.*
 
 Giờ thử đi theo một lệnh gọi công cụ, từ lúc agent lấy token đến lúc lệnh gọi được ghi vào log:
 
@@ -180,6 +181,7 @@ Vì vậy file `deploy/cluster/kind-config.yaml` tắt CNI mặc định (`disab
 **Vì sao không được đổi tên cụm?** OpenMetadata bản thật không chạy trong cụm mà chạy bằng Docker Compose bên ngoài. Nó vẫn cần hỏi Keycloak (nằm trong cụm) để lấy khóa công khai kiểm tra token. Cách duy nhất nó với tới được là gọi vào chính container đang đóng vai node của kind, ở địa chỉ `gatewayapi-control-plane:30802`. Tên container này do kind đặt theo công thức `<tên cụm>-control-plane`, và địa chỉ đó đã được ghi cứng trong cấu hình OpenMetadata. Đặt tên cụm khác `gatewayapi` thì OpenMetadata không tìm được Keycloak. Đó cũng là lý do lệnh 1 có `--name gatewayapi`: file `kind-config.yaml` đang ghi tên cụm là `mcp`, và `--name` sẽ ghi đè tên đó.
 
 ![Vì sao tên cụm phải là gatewayapi]({{ '/assets/img/mcp-gateway-cluster-name.png' | relative_url }})
+*Vì sao tên cụm phải là gatewayapi.*
 
 Sau cùng, `bootstrap.sh` làm ba việc, việc nào đã làm rồi thì bỏ qua nên chạy lại bao nhiêu lần cũng không sao:
 
@@ -368,6 +370,7 @@ Các trường được lấy từ **token đã kiểm tra**, không phải từ
 Alloy thu log của Pod gateway, đẩy về Loki, Grafana đọc từ Loki và vẽ dashboard. Nhớ chi tiết `400 Unknown tool` ở [mục 3.2](#32-kiến-trúc) không? Vì gateway không có mã lỗi riêng cho "không có quyền", dashboard phải tự phân loại: `tools/call` trả **200** là cho phép, trả **400 kèm `Unknown tool`** là bị chặn.
 
 ![Dashboard allow/deny trên Grafana]({{ '/assets/img/mcp-gateway-grafana.png' | relative_url }})
+*Dashboard allow/deny trên Grafana.*
 
 Dashboard có tám ô, từ số đếm allow/deny, biểu đồ theo người dùng, vai trò, công cụ cho tới log từng lệnh gọi. Câu hỏi ___"ai đã gọi gì, có bị chặn không"___ giờ chỉ cần vài bộ lọc là có câu trả lời.
 
@@ -469,5 +472,6 @@ Về nguyên tắc là được, miễn client hỗ trợ MCP qua HTTP (Streamab
 
 # Acknowledgement
 Best teammate: Nguyen Tran Thai Huy | [Linkedin](https://www.linkedin.com/in/thai-huy-nguyen-tran-732787343/)
+
 Best mentor: Dinh Van An | [Linkedin](https://www.linkedin.com/in/van-an-dinh/)
 
